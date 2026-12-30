@@ -1,0 +1,26 @@
+name: Validate AccessAI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Test real dashboard and local API
+        run: |
+          npm start > /tmp/accessai-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for try in {1..15}; do
+            curl -fsS --output /dev/null http://127.0.0.1:4177/ && break
+            sleep 1
+          done
+          npm run test:ui

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AccessAI — Accessibility audit workbench</title>
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#workbench">Skip to audit controls</a>
+<header class="top"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">A</span> AccessAI</a><span class="top-note">Accessibility audit workbench</span><span class="local"><span aria-hidden="true"></span> LOCAL WORKSPACE</span></header>
+<main>
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-inner"><div><p class="eyebrow">DESIGNED FOR BETTER WEB EXPERIENCES</p><h1 id="hero-title">Find barriers.<br>Make the web usable.</h1><p class="intro">Run repeatable accessibility checks, understand exactly what failed, and verify your fixes in a second audit.</p></div><div class="stack-note"><span>ENGINE</span><strong>axe-core</strong><span>COVERAGE</span><strong>WCAG 2.x A / AA rules</strong><span>DATA HANDLING</span><strong>Offline snapshot analysis</strong></div></div>
+</section>
+<div class="container" id="workbench" tabindex="-1">
+<section class="panel work" aria-labelledby="work-title"><div class="section-head"><div><p class="eyebrow">01 / INPUT</p><h2 id="work-title">Start an audit</h2></div><span class="stamp">STATIC HTML</span></div>
+<div class="preset"><button type="button" id="before">Load broken demo</button><button type="button" id="after">Load fixed demo</button><label class="file">Import JSON report<input type="file" id="import" accept=".json,application/json"></label></div>
+<form id="audit"><label for="source">HTML source</label><textarea id="source" aria-describedby="source-help" rows="7" maxlength="250000" spellcheck="false" placeholder="Paste HTML, or load a demo above" required></textarea><p id="source-help">Scripts and network requests are blocked. Include inline CSS for contrast checks. Public URL audits run through the local CLI.</p><button type="submit" class="primary" id="run">Run accessibility audit</button></form><p role="status" id="status"></p>
+</section>
+<section class="panel results" aria-labelledby="results-title"><div class="section-head"><div><p class="eyebrow">02 / RESULTS</p><h2 id="results-title">Audit findings</h2><p id="report-name">Run an audit to see results here.</p></div><button type="button" id="download" hidden>Download JSON</button></div>
+<div id="report" hidden>
+<dl class="metrics"><div><dt>Failed rules</dt><dd id="rules">0</dd></div><div><dt>Affected nodes</dt><dd id="nodes">0</dd></div><div><dt>Needs review</dt><dd id="manual">0</dd></div><div><dt>Passed rules</dt><dd id="passed">0</dd></div></dl>
+<p class="comparison" id="comparison" hidden></p>
+<div class="filter-row"><label for="filter">Show</label><select id="filter"><option value="all">All findings</option><option value="critical">Critical violations</option><option value="serious">Serious violations</option><option value="review">Manual review only</option></select></div>
+<div id="findings"></div>
+</div><p class="caveat"><strong>Automation is a starting point.</strong> No reported violations does not mean a page conforms to WCAG. Review keyboard access, meaningful descriptions, focus order and assistive-technology behavior manually.</p>
+</section>
+</div>
+</main>
+<footer>AccessAI · Local-first accessibility testing <span>Deterministic checks, human judgment.</span></footer>
+</body></html>

@@ -1,0 +1,24 @@
+{
+  "name": "accessai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first accessibility audit workbench with axe-core and optional AI remediation notes",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "audit": "node cli.mjs",
+    "test": "node --test",
+    "demo": "node scripts/demo.mjs",
+    "explain": "node scripts/ai-notes.mjs",
+    "test:ui": "node scripts/ui-check.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "ipaddr.js": "2.5.0",
+    "playwright": "1.66.1"
+  }
+}

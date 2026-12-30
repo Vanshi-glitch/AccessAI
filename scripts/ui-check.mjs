@@ -1,0 +1,42 @@
+import { chromium } from 'playwright';
+import { browserLaunchOptions } from '../lib/audit.mjs';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const site=process.env.ACCESSAI_TEST_URL??'http://127.0.0.1:4177';
+const browser=await chromium.launch(await browserLaunchOptions());
+const scratch=await mkdtemp(join(tmpdir(),'accessai-test-'));
+try {
+  const page=await browser.newPage({viewport:{width:1280,height:1000},acceptDownloads:true});
+  await page.goto(site);
+  await page.getByRole('button',{name:'Load broken demo'}).click();
+  await page.getByRole('status').getByText('Demo loaded. Run the audit when ready.').waitFor();
+  await page.getByRole('button',{name:'Run accessibility audit'}).click();
+  await page.getByRole('status').getByText('Audit completed. 6 failed rules.').waitFor();
+  assert.equal(await page.locator('#rules').textContent(),'6');
+  assert.equal(await page.locator('details.finding').count(),7);
+  if(process.env.SAVE_SCREENSHOTS)await page.screenshot({path:'docs/dashboard.png',fullPage:true});
+  await page.locator('#filter').selectOption('review');
+  assert.equal(await page.locator('details.finding').count(),1);
+  const waitDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download JSON'}).click();
+  const file=join(scratch,'report.json');await (await waitDownload).saveAs(file);
+  assert.equal(JSON.parse(await readFile(file)).summary.rulesFailed,6);
+  await page.getByRole('button',{name:'Load fixed demo'}).click();
+  await page.getByRole('status').getByText('Demo loaded. Run the audit when ready.').waitFor();
+  await page.getByRole('button',{name:'Run accessibility audit'}).click();
+  await page.getByRole('status').getByText('Audit completed. 0 failed rules.').waitFor();
+  assert.match(await page.locator('#comparison').textContent(),/6 failed rules. Current report: 0/);
+  await page.locator('#import').setInputFiles(file);
+  assert.equal(await page.locator('#rules').textContent(),'6');
+  await page.setViewportSize({width:375,height:812});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'no mobile horizontal overflow');
+  const denied=await page.request.post(site+'/api/audit',{data:{html:'<h1>Foreign origin</h1>'},headers:{Origin:'https://elsewhere.example'}});
+  assert.equal(denied.status(),403);
+  const noUrl=await page.request.post(site+'/api/audit',{data:{url:'https://example.com'},headers:{Origin:site}});
+  assert.equal(noUrl.status(),400);
+  console.log('UI pass: demo load/run, severity filter, export/import, comparison, mobile layout, same-origin enforcement, and URL not accepted by server.');
+} finally {
+  await browser.close();await rm(scratch,{recursive:true,force:true});
+}

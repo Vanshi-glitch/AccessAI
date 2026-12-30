@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+accessai-report.json
+coverage/
+playwright-report/
+test-results/

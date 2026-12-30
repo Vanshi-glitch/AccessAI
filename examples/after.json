@@ -1,0 +1,25 @@
+{
+  "schema": "accessai/1",
+  "engine": "axe-core",
+  "engineVersion": "4.14.1",
+  "mode": "snapshot",
+  "name": "Northstar Market · after",
+  "auditedAt": "2026-12-30T12:04:19.444Z",
+  "scope": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "summary": {
+    "rulesFailed": 0,
+    "nodesFailed": 0,
+    "manualRules": 0,
+    "passedRules": 17,
+    "notApplicableRules": 47
+  },
+  "violations": [],
+  "incomplete": []
+}
